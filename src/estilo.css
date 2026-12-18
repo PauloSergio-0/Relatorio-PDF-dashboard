@@ -4,24 +4,37 @@ body { background: #E6ECEC; color: #17302F; font: 16px/1.45 Arial, "Segoe UI", s
 #raiz { display: flex; flex-direction: column; }
 header { display: flex; align-items: center; gap: 20px; flex: none; padding: 12px 24px; background: #fff; border-bottom: 3px solid #009999; }
 h1 { margin: 0; font-size: 21px; color: #005F5F; }
-h2 { margin: 0 0 14px; font-size: 18px; color: #005F5F; }
+h2 { margin: 0 0 8px; font-size: 18px; color: #005F5F; }
 main { flex: 1; min-height: 0; display: flex; gap: 16px; padding: 16px 24px; }
-aside { flex: 0 0 310px; align-self: flex-start; padding: 20px; background: #fff; border: 1px solid #CFDADA; border-radius: 12px; }
-dl { margin: 0 0 20px; }
-dl div { padding: 8px 0; border-bottom: 1px solid #E1E9E9; }
+aside { flex: 0 0 340px; max-height: 100%; overflow: auto; align-self: flex-start; padding: 20px; background: #fff; border: 1px solid #CFDADA; border-radius: 12px; }
+dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; margin: 0 0 14px; }
+dl div:first-child { grid-column: 1 / -1; }
+dl div { padding: 6px 0; border-bottom: 1px solid #E1E9E9; }
 dt { font-size: 13px; color: #4A6160; }
 dd { margin: 0; font-weight: 700; }
+fieldset { margin: 0 0 16px; padding: 0; border: 0; }
+legend { padding: 0; margin-bottom: 8px; font-weight: 700; color: #005F5F; }
+label { display: flex; gap: 10px; padding: 8px 10px; border: 1px solid #CFDADA; border-radius: 8px; cursor: pointer; }
+label + label { margin-top: 6px; }
+label:hover { border-color: #007A7A; }
+label:has(:checked) { background: #EAF4F4; border-color: #007A7A; }
+label:has(:focus-visible) { outline: 3px solid #17302F; outline-offset: 1px; }
+label input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: #007A7A; outline: none; }
+label b, label small { display: block; } label b { font-size: 15px; } label small { font-size: 12.5px; color: #4A6160; }
 .baixar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; margin: 0; border-radius: 10px; background: #007A7A; color: #fff; font-weight: 700; text-decoration: none; }
 a.baixar:hover { background: #005F5F; }
 a.baixar:focus-visible { outline: 3px solid #17302F; outline-offset: 2px; }
 .espera { background: #D3E8E8; color: #005F5F; }
 .espera svg { animation: girar 1s linear infinite; }
-.dica { margin: 14px 0 0; font-size: 13px; color: #4A6160; }
+/* O botão fica à vista mesmo quando a lateral precisa de rolagem. */
+aside .acao { position: sticky; bottom: -20px; z-index: 1; margin: 0 -20px; padding: 10px 20px; background: #fff; }
+.dica { margin: 2px 0 0; font-size: 13px; color: #4A6160; }
 .erro { margin: 0; color: #8A2349; } .erro small { display: block; overflow-wrap: anywhere; }
 iframe { flex: 1; min-width: 0; border: 1px solid #CFDADA; border-radius: 12px; background: #fff; }
+.antiga { opacity: .45; }
 .centro { flex-direction: column; align-items: center; justify-content: center; gap: 0; text-align: center; color: #4A6160; }
 .centro svg { color: #007A7A; margin-bottom: 14px; } .centro p { max-width: 460px; margin: 0; }
 @keyframes girar { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .espera svg { animation: none; } }
 /* Celular: a maioria não mostra PDF dentro da página, então fica só o botão. */
-@media (max-width: 800px) { header { gap: 14px; padding: 10px 16px; } h1 { font-size: 18px; } main { padding: 16px; } main:not(.centro) aside { flex: 1; } iframe { display: none; } }
+@media (max-width: 800px) { header { gap: 14px; padding: 10px 16px; } h1 { font-size: 18px; } main { padding: 16px; } main:not(.centro) aside { flex: 1; max-height: none; } iframe { display: none; } }

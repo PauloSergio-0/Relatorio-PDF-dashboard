@@ -6,7 +6,8 @@ Página React que recebe os números do painel Atendimentos ELO, monta o PDF no 
 
 1. O botão **Gerar PDF** do painel abre esta página com os números depois do `#` do endereço.
 2. O navegador não envia essa parte ao servidor. A página também não guarda dados.
-3. O PDF é montado na hora, com os filtros que estavam na tela.
+3. A pessoa escolhe o que incluir: resumo geral, por zona eleitoral e por município. Os três vêm marcados.
+4. O PDF é montado na hora, com os filtros que estavam na tela.
 
 Não há servidor nem chave de acesso. O repositório é público: **não coloque aqui dados de eleitores nem arquivos `.pbix`**.
 
@@ -37,6 +38,7 @@ Para usar outro site, rode `npm run build` e envie o conteúdo de `dist`. Depois
 |---|---|
 | `src/Pagina.tsx` | A tela: resumo, download e prévia |
 | `src/biometria/Relatorio.tsx` | O PDF, em componentes do `@react-pdf/renderer` |
+| `src/biometria/partes.ts` | As partes que a pessoa pode escolher |
 | `src/biometria/textos.ts` | Título, avisos e cores |
 | `src/biometria/gerar.tsx` | Cria o arquivo e o nome |
 | `src/biometria/codigo.ts` | Lê os números que vêm no link |

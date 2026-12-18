@@ -6,6 +6,7 @@ export interface Opcoes {
     titulo: string;
     orgao: string;
     logo: boolean;
+    geral: boolean;                // indicadores, situações e maiores municípios
     maiores: boolean;
     zonas: boolean;
     municipios: boolean;
@@ -31,7 +32,7 @@ const e = StyleSheet.create({
     titulo: { fontFamily: "Helvetica-Bold", fontSize: 16, color: TITULO },
     orgao: { color: SUAVE, marginTop: 3 },
     datas: { marginLeft: "auto", alignItems: "flex-end", color: SUAVE, fontSize: 8, lineHeight: 1.5 },
-    rodape: { position: "absolute", bottom: 22, left: 36, right: 36, flexDirection: "row", justifyContent: "space-between", color: SUAVE, fontSize: 8 },
+    rodape: { position: "absolute", bottom: 14, left: 36, right: 36, flexDirection: "row", justifyContent: "space-between", color: SUAVE, fontSize: 8 },
     secao: { fontFamily: "Helvetica-Bold", fontSize: 12, color: TITULO, marginBottom: 8 },
     bloco: { marginTop: 18 },
     recorte: { flexDirection: "row", backgroundColor: CLARO, borderRadius: 6, padding: 10 },
@@ -119,79 +120,94 @@ export function Relatorio(p: RelatorioProps) {
                 <View style={e.datas}>{!!p.atualizado && <Text>Dados atualizados em {p.atualizado}</Text>}<Text>Gerado em {p.geradoEm}</Text></View>
             </View>
             <View style={e.rodape} fixed>
-                <Text>{p.titulo} - {NOMES[ativa] === "Todas" ? "Todas as situações" : `Situação ${NOMES[ativa]}`}</Text>
+                <View>
+                    <Text>{p.titulo} - {NOMES[ativa] === "Todas" ? "Todas as situações" : `Situação ${NOMES[ativa]}`}</Text>
+                    {!!p.rodape && <Text style={{ marginTop: 2, fontSize: 7 }}>{p.rodape}</Text>}
+                </View>
                 <Text render={({ pageNumber, totalPages }) => `Página ${pageNumber} de ${totalPages}`} />
             </View>
         </>
     );
 
-    return (
-        <Document title={p.titulo} author={p.orgao} language="pt-BR">
-            <Page size="A4" style={e.pagina}>
-                {moldura}
-                <View style={e.recorte}>
-                    <View style={{ width: 150 }}><Text style={e.chave}>Situação do eleitor</Text><Text style={e.negrito}>{NOMES[ativa]}{ativa !== "todas" && ` (${VOTO[ativa].toLowerCase()})`}</Text></View>
-                    <View style={{ flex: 1, paddingRight: 10 }}><Text style={e.chave}>Zonas eleitorais</Text><Text style={e.negrito}>{citar(zonas, "zona", "zonas")}</Text></View>
-                    <View style={{ flex: 1.4 }}><Text style={e.chave}>Municípios</Text><Text style={e.negrito}>{citar(municipios, "município", "municípios")}</Text></View>
-                </View>
-                <View style={e.cards}>
-                    {cards.map(([nome, valor, nota, parte]) => (
-                        <View key={nome} style={e.card}>
-                            <Text style={{ color: TITULO }}>{nome}</Text><Text style={e.numero}>{valor}</Text>
-                            <Barra partes={[[parte, cor], [total - parte, "#DDE7E7"]]} />
-                            <Text style={[e.chave, { marginTop: 5, marginBottom: 0 }]}>{nota}</Text>
-                        </View>
-                    ))}
-                </View>
+    const recorte = (
+        <View style={e.recorte}>
+            <View style={{ width: 150 }}><Text style={e.chave}>Situação do eleitor</Text><Text style={e.negrito}>{NOMES[ativa]}{ativa !== "todas" && ` (${VOTO[ativa].toLowerCase()})`}</Text></View>
+            <View style={{ flex: 1, paddingRight: 10 }}><Text style={e.chave}>Zonas eleitorais</Text><Text style={e.negrito}>{citar(zonas, "zona", "zonas")}</Text></View>
+            <View style={{ flex: 1.4 }}><Text style={e.chave}>Municípios</Text><Text style={e.negrito}>{citar(municipios, "município", "municípios")}</Text></View>
+        </View>
+    );
+    const nota = !!p.nota && <Text style={e.nota}>{p.nota}</Text>;
+    const geral = p.geral && (
+        <>
+            <View style={e.cards}>
+                {cards.map(([nome, valor, nota, parte]) => (
+                    <View key={nome} style={e.card}>
+                        <Text style={{ color: TITULO }}>{nome}</Text><Text style={e.numero}>{valor}</Text>
+                        <Barra partes={[[parte, cor], [total - parte, "#DDE7E7"]]} />
+                        <Text style={[e.chave, { marginTop: 5, marginBottom: 0 }]}>{nota}</Text>
+                    </View>
+                ))}
+            </View>
 
-                <View style={e.bloco} wrap={false}>
-                    <Text style={e.secao}>Comparação das situações</Text>
-                    {SITUACOES.map(s => {
-                        const c = t.com[s], n = t.sem[s];
+            <View style={e.bloco} wrap={false}>
+                <Text style={e.secao}>Comparação das situações</Text>
+                {SITUACOES.map(s => {
+                    const c = t.com[s], n = t.sem[s];
+                    return (
+                        <View key={s} style={{ marginBottom: 9 }}>
+                            <View style={[e.entre, { marginBottom: 3 }]}>
+                                <Text><Text style={e.negrito}>{NOMES[s]}</Text> ({VOTO[s].toLowerCase()})</Text><Text>{plural(c + n, "eleitor", "eleitores")}</Text>
+                            </View>
+                            <Barra partes={[[c, cores.com], [n, cores[s]]]} />
+                            <View style={[e.entre, { marginTop: 3, color: SUAVE }]}>
+                                <Text>{num(c)} com biometria</Text><Text>{num(n)} sem biometria ({pct(c + n ? n / (c + n) : 0)})</Text>
+                            </View>
+                        </View>
+                    );
+                })}
+            </View>
+
+            {p.maiores && municipios.length > 1 && !(curto && p.municipios) && (
+                <View style={[e.bloco, { marginTop: 10 }]} wrap={false}>
+                    <Text style={e.secao}>{municipios.length > maiores.length ? `Os ${maiores.length} municípios com mais eleitores sem biometria` : "Eleitores sem biometria por município"}</Text>
+                    {maiores.map(g => {
+                        const n = soma(g.sem, ativa);
                         return (
-                            <View key={s} style={{ marginBottom: 9 }}>
-                                <View style={[e.entre, { marginBottom: 3 }]}>
-                                    <Text><Text style={e.negrito}>{NOMES[s]}</Text> ({VOTO[s].toLowerCase()})</Text><Text>{plural(c + n, "eleitor", "eleitores")}</Text>
+                            <View key={g.valor} style={e.barra}>
+                                <Text style={{ width: 138 }}>{g.nome}</Text>
+                                <View style={{ flex: 1, flexDirection: "row" }}>
+                                    {partes.map(s => <View key={s} style={{ width: `${g.sem[s] / maximo * 100}%`, height: 10, backgroundColor: cores[s] }} />)}
                                 </View>
-                                <Barra partes={[[c, cores.com], [n, cores[s]]]} />
-                                <View style={[e.entre, { marginTop: 3, color: SUAVE }]}>
-                                    <Text>{num(c)} com biometria</Text><Text>{num(n)} sem biometria ({pct(c + n ? n / (c + n) : 0)})</Text>
-                                </View>
+                                <Text style={[e.negrito, { width: 52, textAlign: "right" }]}>{num(n)}</Text>
+                                <Text style={{ width: 50, textAlign: "right" }}>{pct(taxa(g, ativa))}</Text>
                             </View>
                         );
                     })}
+                    {partes.length > 1 && (
+                        <View style={{ flexDirection: "row", gap: 14, marginTop: 5 }}>
+                            {partes.map(s => <View key={s} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}><View style={{ width: 8, height: 8, backgroundColor: cores[s] }} /><Text>{NOMES[s]}</Text></View>)}
+                        </View>
+                    )}
                 </View>
+            )}
+        </>
+    );
+    // Sem o resumo, o aviso só faz falta quando os cancelados entram na conta.
+    const avisar = p.geral || ativa === "cancelado" || ativa === "todas";
+    const tabelas = [porZona, porMunicipio].filter(Boolean);
+    // Cada parte em sua página. Com poucos itens, tudo junto.
+    const paginas = curto ? [[geral, ...tabelas]] : [...(geral ? [[geral]] : []), ...tabelas.map(x => [x])];
 
-                {p.maiores && municipios.length > 1 && !(curto && p.municipios) && (
-                    <View style={[e.bloco, { marginTop: 10 }]} wrap={false}>
-                        <Text style={e.secao}>{municipios.length > maiores.length ? `Os ${maiores.length} municípios com mais eleitores sem biometria` : "Eleitores sem biometria por município"}</Text>
-                        {maiores.map(g => {
-                            const n = soma(g.sem, ativa);
-                            return (
-                                <View key={g.valor} style={e.barra}>
-                                    <Text style={{ width: 138 }}>{g.nome}</Text>
-                                    <View style={{ flex: 1, flexDirection: "row" }}>
-                                        {partes.map(s => <View key={s} style={{ width: `${g.sem[s] / maximo * 100}%`, height: 10, backgroundColor: cores[s] }} />)}
-                                    </View>
-                                    <Text style={[e.negrito, { width: 52, textAlign: "right" }]}>{num(n)}</Text>
-                                    <Text style={{ width: 50, textAlign: "right" }}>{pct(taxa(g, ativa))}</Text>
-                                </View>
-                            );
-                        })}
-                        {partes.length > 1 && (
-                            <View style={{ flexDirection: "row", gap: 14, marginTop: 5 }}>
-                                {partes.map(s => <View key={s} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}><View style={{ width: 8, height: 8, backgroundColor: cores[s] }} /><Text>{NOMES[s]}</Text></View>)}
-                            </View>
-                        )}
-                    </View>
-                )}
-                {curto && porZona && <View style={e.bloco}>{porZona}</View>}
-                {curto && porMunicipio && <View style={e.bloco}>{porMunicipio}</View>}
-                {!!p.nota && <Text style={e.nota}>{p.nota}</Text>}
-                {!!p.rodape && <Text style={[e.nota, { marginTop: 4 }]}>{p.rodape}</Text>}
-            </Page>
-            {!curto && porZona && <Page size="A4" style={e.pagina}>{moldura}{porZona}</Page>}
-            {!curto && porMunicipio && <Page size="A4" style={e.pagina}>{moldura}{porMunicipio}</Page>}
+    return (
+        <Document title={p.titulo} author={p.orgao} language="pt-BR">
+            {paginas.map((partes, i) => (
+                <Page key={i} size="A4" style={e.pagina}>
+                    {moldura}
+                    {i === 0 && recorte}
+                    {partes.filter(Boolean).map((parte, n) => <View key={n} style={parte === geral || i > 0 ? {} : e.bloco}>{parte}</View>)}
+                    {i === 0 && avisar && nota}
+                </Page>
+            ))}
         </Document>
     );
 }
